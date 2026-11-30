@@ -111,6 +111,30 @@ brez internih servisnih zapisnikov.
 
 ## Dopolnitev: oddaja in ocena zahtevkov
 
+Migraciji 010/011 dodata javni povzetek poročila, lastnikovo nastavitev priporočil
+in enkratna letna obvestila. Migracija 012 uvede administratorski profil,
+`account_registry` z aktivno vlogo in stanjem, audit sprememb in `analytics_requests`
+s posredovanim posnetkom analize. Obstoječi profili in reference se ne brišejo.
+Pravila: [spec 008](specs/008-customer-history-recommendations/spec.md) in
+[spec 009](specs/009-administration-analytics/spec.md).
+
+Migracija 009 doda katalog `inventory_parts` s SKU, količino, mejo in aktivnostjo,
+revizijski dnevnik `stock_movements` ter epizode nizke zaloge `inventory_alerts`.
+Unikatna povezava poročilo/del in `service_reports.inventory_posted_at` varujeta
+pred dvojno porabo. Zaloga, oddaja poročila in zaključek servisa se zapišejo v isti
+transakciji. Podrobnosti: [spec 007](specs/007-parts-inventory/spec.md).
+
+Migracija 007 uvede `service_assignments` kot M:N povezavo med servisom in člani,
+z odgovornostjo, vodjo in časom dodelitve. `services.id_employee` ostane združljiva
+referenca na vodjo. `scheduled_end_at` določa konec termina/rok, `notifications`
+pa hrani lastna trajna obvestila strank, serviserjev in vodij.
+
+Migracija 008 razširi poročilo s časom izvedbe, stanjem elektrarne, rezultatom,
+ugotovljeno napako/vzrokom in JSONB postavkami delov (količina, proizvajalec,
+menjava, znan datum namestitve). `service_requests.follow_up_required` označi
+nedokončano težavo. Oddaja in zaključek se izvajata v transakciji. Stari neznani
+podatki ostanejo null, brez izmišljevanja zgodovine ali delov.
+
 Migracija `006-customer-requests` v `service_requests` doda `fault_type VARCHAR(100)`,
 `requested_services TEXT[]`, `urgency` (`standardno`, `resno`, `nujno`) ter
 `reviewed_by` (FK na vodjo) in `reviewed_at`. Obstoječi zapisi ostanejo; pri že

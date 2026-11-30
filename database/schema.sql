@@ -166,3 +166,146 @@ UPDATE service_requests r SET urgency = COALESCE((
     SELECT s.urgency FROM services s WHERE s.id_service_request=r.id
     ORDER BY CASE s.urgency WHEN 'nujno' THEN 0 WHEN 'resno' THEN 1 ELSE 2 END LIMIT 1
 ), 'standardno');
+
+-- migration: 007-assignment-scheduling
+ALTER TABLE services ADD COLUMN scheduled_end_at TIMESTAMPTZ;
+UPDATE services SET scheduled_end_at=scheduled_at + INTERVAL '1 hour' WHERE scheduled_at IS NOT NULL;
+ALTER TABLE services ADD CONSTRAINT services_appointment_check
+    CHECK (scheduled_end_at IS NULL OR (scheduled_at IS NOT NULL AND scheduled_end_at > scheduled_at));
+CREATE TABLE service_assignments (
+    service_id BIGINT NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    employee_id BIGINT NOT NULL REFERENCES employees(id) ON DELETE RESTRICT,
+    responsibility VARCHAR(20) NOT NULL CHECK (responsibility IN ('cleaning','electrical','installer')),
+    is_leader BOOLEAN NOT NULL DEFAULT FALSE,
+    assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (service_id,employee_id)
+);
+CREATE UNIQUE INDEX service_assignments_one_leader ON service_assignments(service_id) WHERE is_leader;
+CREATE INDEX service_assignments_employee ON service_assignments(employee_id,service_id);
+INSERT INTO service_assignments (service_id,employee_id,responsibility,is_leader)
+    SELECT id,id_employee,service_type,true FROM services WHERE id_employee IS NOT NULL;
+CREATE TABLE notifications (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id BIGINT REFERENCES customers(id) ON DELETE CASCADE,
+    employee_id BIGINT REFERENCES employees(id) ON DELETE CASCADE,
+    manager_id BIGINT REFERENCES managers(id) ON DELETE CASCADE,
+    service_id BIGINT NOT NULL REFERENCES services(id) ON DELETE CASCADE,
+    kind VARCHAR(20) NOT NULL CHECK (kind IN ('scheduled','updated','removed','cancelled','completed')),
+    message TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    read_at TIMESTAMPTZ,
+    CHECK (num_nonnulls(customer_id,employee_id,manager_id)=1)
+);
+
+-- migration: 008-technician-workflow
+ALTER TABLE service_reports
+    ADD COLUMN performed_at TIMESTAMPTZ,
+    ADD COLUMN plant_condition VARCHAR(20) CHECK (plant_condition IN ('operational','limited','not_operational')),
+    ADD COLUMN outcome VARCHAR(20) CHECK (outcome IN ('resolved','follow_up')),
+    ADD COLUMN fault_found BOOLEAN,
+    ADD COLUMN fault_cause TEXT,
+    ADD COLUMN parts_used JSONB NOT NULL DEFAULT '[]' CHECK (jsonb_typeof(parts_used)='array');
+ALTER TABLE service_requests ADD COLUMN follow_up_required BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- migration: 009-parts-inventory
+CREATE TABLE inventory_parts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    sku VARCHAR(64) NOT NULL UNIQUE,
+    name VARCHAR(100) NOT NULL CHECK (LENGTH(BTRIM(name))>0),
+    manufacturer VARCHAR(100),
+    quantity_on_hand INTEGER NOT NULL DEFAULT 0 CHECK (quantity_on_hand>=0),
+    low_stock_threshold INTEGER NOT NULL DEFAULT 5 CHECK (low_stock_threshold>=0),
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE service_reports ADD COLUMN inventory_posted_at TIMESTAMPTZ;
+CREATE TABLE stock_movements (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    part_id BIGINT NOT NULL REFERENCES inventory_parts(id) ON DELETE RESTRICT,
+    report_id BIGINT REFERENCES service_reports(id) ON DELETE RESTRICT,
+    quantity_delta INTEGER NOT NULL CHECK (quantity_delta<>0),
+    stock_after INTEGER NOT NULL CHECK (stock_after>=0),
+    reason VARCHAR(30) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (report_id,part_id),
+    CHECK ((report_id IS NOT NULL AND reason='report_consumption' AND quantity_delta<0)
+        OR (report_id IS NULL AND reason IN ('initial','restock','adjustment')))
+);
+CREATE TABLE inventory_alerts (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    part_id BIGINT NOT NULL REFERENCES inventory_parts(id) ON DELETE RESTRICT,
+    report_id BIGINT REFERENCES service_reports(id) ON DELETE RESTRICT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    resolved_at TIMESTAMPTZ
+);
+CREATE UNIQUE INDEX inventory_alerts_one_open ON inventory_alerts(part_id) WHERE resolved_at IS NULL;
+ALTER TABLE notifications DROP CONSTRAINT notifications_kind_check;
+ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check
+    CHECK (kind IN ('scheduled','updated','removed','cancelled','completed','low_stock'));
+
+-- migration: 010-customer-history-recommendations
+ALTER TABLE customers ADD COLUMN recommendations_enabled BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE service_reports ADD COLUMN customer_summary TEXT CHECK (length(customer_summary)<=4000);
+ALTER TABLE notifications DROP CONSTRAINT notifications_kind_check;
+ALTER TABLE notifications ADD CONSTRAINT notifications_kind_check
+    CHECK (kind IN ('scheduled','updated','removed','cancelled','completed','low_stock','inspection_recommendation'));
+CREATE UNIQUE INDEX notifications_inspection_once ON notifications(customer_id,service_id)
+    WHERE kind='inspection_recommendation';
+
+-- migration: 011-recommendation-kind-length
+ALTER TABLE notifications ALTER COLUMN kind TYPE VARCHAR(40);
+
+-- migration: 012-administration-analytics
+CREATE TABLE administrators (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name VARCHAR(100) NOT NULL,last_name VARCHAR(100) NOT NULL,
+    email VARCHAR(254) NOT NULL UNIQUE,password_hash TEXT NOT NULL,profile_image_data TEXT
+);
+CREATE TABLE account_registry (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id BIGINT UNIQUE REFERENCES customers(id) ON DELETE RESTRICT,
+    employee_id BIGINT UNIQUE REFERENCES employees(id) ON DELETE RESTRICT,
+    manager_id BIGINT UNIQUE REFERENCES managers(id) ON DELETE RESTRICT,
+    administrator_id BIGINT UNIQUE REFERENCES administrators(id) ON DELETE RESTRICT,
+    active_role VARCHAR(20) NOT NULL CHECK(active_role IN ('customer','employee','manager','administrator')),
+    enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    CHECK(num_nonnulls(customer_id,employee_id,manager_id,administrator_id)>=1),
+    CHECK(CASE active_role WHEN 'customer' THEN customer_id WHEN 'employee' THEN employee_id
+        WHEN 'manager' THEN manager_id ELSE administrator_id END IS NOT NULL)
+);
+INSERT INTO account_registry(customer_id,active_role) SELECT id,'customer' FROM customers;
+INSERT INTO account_registry(employee_id,active_role) SELECT id,'employee' FROM employees;
+INSERT INTO account_registry(manager_id,active_role) SELECT id,'manager' FROM managers;
+CREATE FUNCTION register_account_identity() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_TABLE_NAME='customers' THEN INSERT INTO account_registry(customer_id,active_role) VALUES(NEW.id,'customer');
+    ELSIF TG_TABLE_NAME='employees' THEN INSERT INTO account_registry(employee_id,active_role) VALUES(NEW.id,'employee');
+    ELSIF TG_TABLE_NAME='managers' THEN INSERT INTO account_registry(manager_id,active_role) VALUES(NEW.id,'manager');
+    ELSE INSERT INTO account_registry(administrator_id,active_role) VALUES(NEW.id,'administrator'); END IF;
+    RETURN NEW;
+END $$;
+CREATE TRIGGER register_customer AFTER INSERT ON customers FOR EACH ROW EXECUTE FUNCTION register_account_identity();
+CREATE TRIGGER register_employee AFTER INSERT ON employees FOR EACH ROW EXECUTE FUNCTION register_account_identity();
+CREATE TRIGGER register_manager AFTER INSERT ON managers FOR EACH ROW EXECUTE FUNCTION register_account_identity();
+CREATE TRIGGER register_administrator AFTER INSERT ON administrators FOR EACH ROW EXECUTE FUNCTION register_account_identity();
+ALTER TABLE account_sessions ADD COLUMN administrator_id BIGINT REFERENCES administrators(id) ON DELETE CASCADE;
+ALTER TABLE account_sessions DROP CONSTRAINT account_sessions_one_account_check;
+ALTER TABLE account_sessions ADD CONSTRAINT account_sessions_one_account_check CHECK(num_nonnulls(customer_id,employee_id,manager_id,administrator_id)=1);
+ALTER TABLE account_usernames ADD COLUMN administrator_id BIGINT UNIQUE REFERENCES administrators(id) ON DELETE CASCADE;
+ALTER TABLE account_usernames DROP CONSTRAINT account_usernames_check;
+ALTER TABLE account_usernames ADD CONSTRAINT account_usernames_check CHECK(num_nonnulls(customer_id,employee_id,manager_id,administrator_id)=1);
+CREATE TABLE administration_audit (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    actor_id BIGINT NOT NULL REFERENCES administrators(id),account_id BIGINT NOT NULL REFERENCES account_registry(id),
+    previous_role TEXT NOT NULL,new_role TEXT NOT NULL,previous_enabled BOOLEAN NOT NULL,new_enabled BOOLEAN NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE analytics_requests (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    manager_id BIGINT NOT NULL REFERENCES managers(id),
+    date_from DATE NOT NULL,date_to DATE NOT NULL CHECK(date_to>=date_from),
+    group_by VARCHAR(30) NOT NULL CHECK(group_by IN ('manufacturer','power','installation_year')),
+    requested_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    generated_by BIGINT REFERENCES administrators(id),shared_at TIMESTAMPTZ,result JSONB,
+    CHECK((shared_at IS NULL AND result IS NULL) OR (shared_at IS NOT NULL AND result IS NOT NULL AND generated_by IS NOT NULL))
+);
