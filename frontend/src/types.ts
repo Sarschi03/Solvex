@@ -6,7 +6,7 @@ export type Employee = {
   service_type: string
 }
 
-export type AccountRole = 'customer' | 'employee' | 'manager'
+export type AccountRole = 'customer' | 'employee' | 'manager' | 'administrator'
 
 export type Account = {
   id: string
@@ -14,7 +14,7 @@ export type Account = {
   last_name: string
   email: string
   profile_image_data: string | null
-} & ({ role: 'customer' } | { role: 'employee'; service_type: string } | { role: 'manager' })
+} & ({ role: 'customer' } | { role: 'employee'; service_type: string } | { role: 'manager' } | {role:'administrator'})
 
 export type ProfilePlant = {
   id: string
@@ -56,6 +56,7 @@ export type Service = {
 }
 
 export type ServiceReport = {
+  customer_summary?: string | null
   performed_at?: string | null
   plant_condition?: 'operational' | 'limited' | 'not_operational' | null
   outcome?: 'resolved' | 'follow_up' | null
