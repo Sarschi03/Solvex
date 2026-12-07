@@ -3,7 +3,40 @@
 Datum pregleda: 15. 11. 2026. Izvor: [lea250301/Solvex](https://github.com/lea250301/Solvex),
 prevzeti commit `b6e7815`. Fork: [Sarschi03/Solvex](https://github.com/Sarschi03/Solvex).
 
+## Lastnikove strani in US-13 (29. 11. 2026)
+
+Razvojna veja `feat/owner-pages-feature-controls` doda samostojno urejanje elektrarn,
+koristne informacije in nadzor dveh neobveznih funkcij. Migracija 013 ohrani podatke.
+Zahteva vodje, priprava administratorja, odobritev vlagatelja in objava imajo trajen
+audit ter preverjanje revizije. Podrobna merila in omejitve so v
+[specifikaciji 010](specs/010-owner-pages-feature-controls/spec.md).
+Spodnji pregled opisuje zgodovinsko stanje ob prevzemu.
+
+## Posodobitev po vzpostavitvi treh vlog (26. 11. 2026)
+
+Spodnji pregled ostaja zapis stanja ob prevzemu. Trenutna razvojna veja že uporablja
+strežniške seje za vse obstoječe servise in poročila, tri prijave/registracije ter
+bralni pregled vodje. Stare navedbe o javnem API-ju in odsotnosti lastnikove prijave
+opisujejo prevzeto verzijo. Dejanski novi obseg, pravice in še manjkajoča merila so v
+[`specs/002-account-roles-foundation/spec.md`](specs/002-account-roles-foundation/spec.md).
+
+Nadaljnja izvedba doda upravljanje elektrarn prek API-ja ter celoten tok oddaje
+okvar/pregledov, lastnikovo stanje in oceno nujnosti vodje. Dokazila in trenutno
+izpolnjena merila US-01/02/08 so v
+[`specifikaciji zahtevkov`](specs/004-customer-request-flow/spec.md).
+
+Naslednja ločena koraka dodata ekipne dodelitve, termine/koledar in obvestila
+([spec 005](specs/005-assignment-scheduling/spec.md)) ter serviserjeve podrobnosti,
+strukturirana poročila in atomski zaključek
+([spec 006](specs/006-technician-workflow/spec.md)). Spodnji prvotni pregled ni
+merilo trenutne implementacije; stanje in dokazila so v teh specifikacijah.
+
 ## Implementirane funkcionalnosti MVP
+
+Razvojna veja za US-10 poveže poročila s katalogom delov, transakcijsko porabo,
+vodjevim pregledom in opozorili nizke zaloge. Dejanska pravila, omejitve ter
+preverjanja so v [spec 007](specs/007-parts-inventory/spec.md). Spodnje besedilo
+ostaja zgodovinski pregled prevzetega projekta, ne stanje te razvojne veje.
 
 Deluje prijava zaposlenega z e-pošto in geslom (Argon2). Serviserjev vmesnik prikazuje
 servise, njihove podrobnosti, lokacijo, stranko, termin, status in nujnost. Omogoča

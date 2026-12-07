@@ -26,6 +26,7 @@ npm run dev --prefix backend
 Frontend: `http://localhost:5173`; API: `http://localhost:3000/api/health`.
 Lokalna PostgreSQL baza uporablja vrata `55432`. Za lokalne demo podatke:
 `npm run db:seed:demo --prefix backend`. Migracij in demo seeda ne izvajaj na produkciji.
+Za ročni QA uporabljaj ločene testne račune; računa `lastnik` ne polni s preizkusnimi elektrarnami in servisi.
 
 Preverjanje kakovosti, testi in gradnja:
 ```sh
