@@ -26,7 +26,7 @@ JAVASCRIPT_ES_FILE_EXTENSIONS: [.js, .mjs, .cjs]
 COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
 # JSCPD is project-scoped: its config targets only the prepared changed-file copy.
 COPYPASTE_JSCPD_FORWARD_EXCLUDED_DIRECTORIES: false
-REPOSITORY_SEMGREP_CLI_LINT_MODE: file
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
 REPOSITORY_SEMGREP_FILE_EXTENSIONS: [.ts, .tsx, .js, .mjs, .cjs]
 REPOSITORY_SEMGREP_RULESETS:
   - p/expressjs

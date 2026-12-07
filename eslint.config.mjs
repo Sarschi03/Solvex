@@ -16,8 +16,8 @@ export default ts.config(
       'no-unreachable': 'error',
       'no-unsafe-finally': 'error',
       'no-constant-condition': 'error',
-      'complexity': ['error', 100],
-      'max-depth': ['error', 8],
+      'complexity': ['error', 25],
+      'max-depth': ['error', 5],
     },
   },
 )

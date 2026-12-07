@@ -114,11 +114,12 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           python3 - <<'PY'
           import os, re, subprocess
           changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', os.environ['BASE_SHA'] + '...' + os.environ['HEAD_SHA']]).decode().split('\0')
-          relevant = any(re.search(r'(^|/)SKILL\.md$|^AGENTS\.md$|^\.mcp\.json$|^\.github/mcp\.json$|^\.codex/|^\.agents/|^\.ci/semgrep/agents\.yml$', path) for path in changed if path)
+          relevant = os.environ.get('EVENT_NAME') == 'workflow_dispatch' or any(re.search(r'(^|/)SKILL\.md$|^AGENTS\.md$|^\.mcp\.json$|^\.github/mcp\.json$|^\.codex/|^\.agents/|^\.ci/semgrep/agents\.yml$', path) for path in changed if path)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               output.write('run=' + str(relevant).lower() + '\n')
           PY

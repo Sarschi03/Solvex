@@ -77,16 +77,16 @@ zgolj z dodajanjem YAML datoteke. Po aktivaciji preveri namerno padajoč PR in p
 `COPYPASTE_JSCPD`, `REPOSITORY_SEMGREP`, `REPOSITORY_TRIVY`.
 Oba dela uporabljata TypeScript; dodatni skupni ESLint preverja neuporabljene
 spremenljivke, nedosegljivo kodo, napačen `finally`, prazni `catch`, kompleksnost
-nad 100 in gnezdenje nad 8. Obstoječa linta še vedno preverjata svoj celotni del.
-Visoka začetna omejitev kompleksnosti ohrani trenutne večje UI/API funkcije;
-ni izjema za novo podvajanje in jo je smiselno zniževati pri namenskem refaktoriranju.
+nad 25 in gnezdenje nad 5. Obstoječa linta še vedno preverjata svoj celotni del.
+Pri prihodnji spremembi velike funkcije lahko dodatni pregled zahteva njeno
+smiselno razdelitev; pravila se ne izklapljajo zgolj za zelen rezultat.
 
 Semgrep uporablja `p/expressjs`, `p/react` in lokalna pravila `.ci/semgrep/code.yml`:
 prazen catch, preskočeni/izbrani testi, nedokončana implementacija, dinamično
 izvajanje kode in pregled interpoliranega SQL. Tehnični SQL fragment ni nujno
 ranljivost; morebitno ugotovitev preveri in dokumentiraj, ne izključi pravila globalno.
 
-`VALIDATE_ALL_CODEBASE: false` in Semgrep file način omejita dodatno analizo na
+`VALIDATE_ALL_CODEBASE: false` in Semgrep list_of_files način omejita dodatno analizo na
 spremenjene datoteke. To pomeni celotno spremenjeno datoteko, ne samo dodanih vrstic.
 JSCPD je projektno orodje: `.ci/prepare-changed.mjs` iz diff-a pripravi samo kopije
 spremenjenih JS/TS datotek. `.jscpd.json` analizira te kopije in pade nad **10 %**
