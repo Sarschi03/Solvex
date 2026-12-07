@@ -13,6 +13,7 @@
     "prepare:vercel": "node scripts/prepare-vercel.mjs"
   },
   "dependencies": {
+    "@google/model-viewer": "4.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

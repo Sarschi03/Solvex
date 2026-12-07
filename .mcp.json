@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "solvex": {
+      "command": "node",
+      "args": ["mcp-server/dist/index.js"]
+    },
     "playwright": {
       "command": "npx",
       "args": [

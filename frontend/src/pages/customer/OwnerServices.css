@@ -1,0 +1,113 @@
+/* Shared visual language for the owner's current work and service history. */
+.dashboard-page > .dashboard-content.owner-services-page {
+  width: 100%;
+  max-width: none;
+  min-height: calc(100dvh - 84px);
+  padding: 8px 40px 40px;
+  background: #fff;
+}
+.owner-services-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.owner-services-header h1 { margin: 0; letter-spacing: -1px; }
+.owner-services-header p { margin: 10px 0 0; color: #788172; font-size: 13px; line-height: 1.6; }
+.owner-services-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.owner-services-page .owner-service-action { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 42px; padding: 11px 16px; flex-shrink: 0; border: 1px solid #e6e9e0; border-radius: var(--surface-radius); background: #fff; color: var(--accent-black); font-size: 12px; line-height: 1.4; text-decoration: none; }
+.owner-services-page .owner-service-action-primary { border-color: var(--accent-green); background: var(--accent-green); }
+.owner-service-action svg, .owner-service-inline-link svg { width: 18px; height: 18px; flex-shrink: 0; transition: transform 180ms ease; }
+.owner-service-action:is(:hover, :focus-visible) svg, .owner-service-inline-link:is(:hover, :focus-visible) svg { transform: translateX(4px); }
+.owner-services-page .owner-service-action:hover { filter: brightness(0.985); }
+.owner-services-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin: 28px 0 26px; padding: 14px 0; border-block: 1px solid #edf0e8; }
+.owner-closed-toggle { display: inline-flex; align-items: center; gap: 10px; color: #697260; font-size: 12px; cursor: pointer; }
+.owner-closed-toggle input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent-black); }
+.owner-services-page .owner-refresh-button { display: inline-flex; align-items: center; gap: 9px; padding: 7px 11px; border: 0; background: transparent; color: #697260; font-size: 12px; }
+.owner-refresh-button svg { width: 17px; height: 17px; }
+.owner-services-page .owner-refresh-button:hover:not(:disabled) { background: #f5f6f1; }
+.owner-services-columns { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 24px; }
+.owner-services-column { min-width: 0; }
+.owner-services-section-heading { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+.owner-services-section-heading h2 { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.5px; }
+.owner-service-count { display: inline-grid; place-items: center; min-width: 25px; height: 25px; padding-inline: 7px; border: 1px solid #e7ebdf; border-radius: 50px; color: #75806a; font-size: 11px; }
+.owner-service-list { display: grid; gap: 16px; }
+.owner-service-card { min-width: 0; padding: 24px; border: 1px solid #e6eadf; border-radius: var(--surface-radius); background: #fff; }
+.owner-service-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.owner-service-card-top > svg { width: 25px; height: 25px; color: #768269; }
+.owner-service-card h3 { margin: 0; color: var(--accent-black); font-size: 21px; font-weight: 500; line-height: 1.4; letter-spacing: -0.5px; overflow-wrap: anywhere; }
+.owner-service-plant { color: #74806a; font-size: 0.8em; font-weight: 400; }
+.owner-service-reference { color: #8a9281; font-size: 11px; }
+.owner-service-status { display: inline-flex; align-items: center; width: fit-content; max-width: 100%; padding: 6px 11px; border: 1px solid #e6eadd; border-radius: 50px; background: #f7f8f3; color: #5f6a54; font-size: 11px; line-height: 1.4; }
+.owner-service-status[data-state='scheduled'], .owner-service-status[data-state='in_progress'], .owner-service-status[data-state='planned'] { border-color: var(--accent-green); background: var(--accent-green); color: var(--accent-black); }
+.owner-service-status[data-state='completed'] { border-color: var(--accent-black); background: var(--accent-black); color: #fff; }
+.owner-service-status[data-state='cancelled'], .owner-service-status[data-state='rejected'] { background: #fff; color: #8a9083; }
+.owner-service-status[data-state='follow_up'] { border-color: var(--accent-black); background: #fff; color: var(--accent-black); }
+.owner-service-address { margin: 7px 0 0; color: #8a9281; font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.owner-service-note { margin: 18px 0 0; color: #5e6952; font-size: 12px; font-weight: 500; }
+.owner-service-description { margin: 9px 0 0; color: #717b65; font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-service-extras { margin-top: 18px; color: #858e79; font-size: 11px; }
+.owner-service-extras ul { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 0; padding: 0; list-style: none; }
+.owner-service-extras li { padding: 6px 9px; border-radius: 10px; background: #f5f7ef; color: #68755b; font-size: 11px; line-height: 1.5; }
+.owner-service-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #edf0e6; }
+.owner-service-meta dt { margin-bottom: 6px; color: #8b947f; font-size: 11px; }
+.owner-service-meta dd { margin: 0; color: #4a5740; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.owner-service-meta dd[data-urgency='nujno'] { color: var(--accent-black); font-weight: 600; }
+.owner-appointment-date { display: flex; align-items: center; gap: 14px; margin-top: 22px; padding: 18px; border-radius: 15px; background: #f6f8f1; }
+.owner-appointment-date > svg { width: 25px; height: 25px; flex-shrink: 0; color: #758568; }
+.owner-appointment-date span { display: block; margin-bottom: 6px; color: #829274; font-size: 11px; }
+.owner-appointment-date strong { font-size: 17px; font-weight: 500; line-height: 1.5; }
+.owner-service-empty, .owner-service-message { padding: 28px; border: 1px solid #e7ebdf; border-radius: var(--surface-radius); background: #fff; }
+.owner-service-empty > svg { width: 30px; height: 30px; margin-bottom: 12px; color: #93a086; }
+.owner-service-empty p, .owner-service-message { color: #78826d; font-size: 13px; line-height: 1.7; }
+.owner-service-empty p { max-width: 420px; margin: 0; }
+.owner-service-message { margin-top: 24px; }
+.owner-service-message p { margin: 0 0 14px; }
+.owner-service-inline-link { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; color: var(--accent-black); font-size: 12px; text-decoration: none; }
+.owner-history-filter { display: inline-flex; align-items: center; gap: 14px; color: #78836b; font-size: 12px; }
+.owner-history-filter select { width: min(250px, 100%); min-height: 40px; padding: 9px 34px 9px 14px; border: 1px solid #e3e8da; border-radius: 15px; background: #fff; color: var(--accent-black); font: inherit; font-size: 13px; }
+.owner-services-hint { color: #919a86; font-size: 11px; }
+.owner-history-timeline { display: grid; gap: 18px; }
+.owner-history-card { padding: 0; overflow: hidden; }
+.owner-history-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px; }
+.owner-history-card-header h3 { margin: 7px 0 8px; }
+.owner-history-date { display: flex; align-items: center; gap: 8px; margin: 0; color: #859177; font-size: 12px; }
+.owner-history-date svg { width: 15px; height: 15px; }
+.owner-history-card-body { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); border-top: 1px solid #edf0e6; }
+.owner-history-card-body > section { min-width: 0; padding: 24px; }
+.owner-history-card-body h4 { margin: 0 0 12px; font-size: 13px; font-weight: 500; }
+.owner-history-card-body p { margin: 0; color: #7a856e; font-size: 13px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.owner-history-facts { display: grid; gap: 16px; margin: 22px 0 0; }
+.owner-history-facts dt { margin-bottom: 5px; color: #8c977e; font-size: 11px; }
+.owner-history-facts dd { margin: 0; color: #59674c; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.owner-history-parts { border-left: 1px solid #edf0e6; }
+.owner-history-parts ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.owner-history-parts li { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid #edf0e6; }
+.owner-history-parts li > div { min-width: 0; }
+.owner-history-parts li:last-child { padding-bottom: 0; border-bottom: 0; }
+.owner-history-parts strong { font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
+.owner-history-parts li span { display: block; margin-top: 6px; color: #8b967e; font-size: 11px; line-height: 1.6; }
+.owner-history-parts b { flex-shrink: 0; padding: 5px 8px; border-radius: 9px; background: #f3f6eb; color: #697a56; font-size: 11px; font-weight: 500; }
+@media (max-width: 1100px) {
+  .owner-services-header { flex-direction: column; gap: 18px; }
+  .owner-services-columns { grid-template-columns: minmax(0, 1fr); }
+  .owner-service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .owner-service-empty { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .dashboard-page > .dashboard-content.owner-services-page { min-height: calc(100dvh - 72px); padding: 8px 24px 32px; }
+  .owner-history-card-header, .owner-history-card-body > section { padding: 20px; }
+}
+@media (max-width: 650px) {
+  .owner-service-list, .owner-history-card-body { grid-template-columns: minmax(0, 1fr); }
+  .owner-history-card-header { flex-direction: column; gap: 16px; }
+  .owner-history-parts { border-left: 0; border-top: 1px solid #edf0e6; }
+  .owner-services-hint { display: none; }
+  .owner-service-card:not(.owner-history-card) { padding: 20px; }
+  .owner-service-meta { gap: 14px; }
+}
+@media (max-width: 520px) {
+  .dashboard-page > .dashboard-content.owner-services-page { min-height: calc(100dvh - 64px); padding: 8px 12px 28px; }
+  .owner-services-actions { width: 100%; gap: 8px; }
+  .owner-services-actions .owner-service-action { flex: 1; gap: 10px; padding: 11px; }
+  .owner-service-action svg { width: 15px; }
+  .owner-history-filter { width: 100%; }
+  .owner-history-filter select { flex: 1; min-width: 0; }
+  .owner-services-toolbar { margin-top: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .owner-service-action svg, .owner-service-inline-link svg { transition: none; transform: none !important; } }

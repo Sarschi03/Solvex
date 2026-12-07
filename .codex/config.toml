@@ -58,3 +58,13 @@ args = ["--yes", "@playwright/mcp@0.0.86", "--headless", "--browser", "chrome", 
 startup_timeout_sec = 60
 tool_timeout_sec = 60
 enabled_tools = ["browser_navigate", "browser_snapshot", "browser_click", "browser_fill_form", "browser_press_key", "browser_tabs", "browser_close", "browser_network_requests", "browser_console_messages", "browser_wait_for"]
+
+# Local Solvex API adapter. Secrets are loaded by the server from its ignored .env
+# or forwarded from the terminal environment; never put their values here.
+[mcp_servers.solvex]
+command = "node"
+args = ["mcp-server/dist/index.js"]
+env_vars = ["SOLVEX_API_URL", "SOLVEX_AGENT_EMAIL", "SOLVEX_AGENT_PASSWORD"]
+startup_timeout_sec = 20
+tool_timeout_sec = 45
+enabled_tools = ["list_my_plants", "get_plant", "create_plant", "list_my_requests", "submit_inspection_request"]

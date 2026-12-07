@@ -1,0 +1,64 @@
+.dashboard-page > .dashboard-content.plants-page {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - 84px);
+  padding: 8px 40px 24px;
+  overflow: clip;
+  background: #fff;
+}
+.plants-page-heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.plants-page-heading h1 { margin: 0; }
+.plants-page-heading p { margin: 8px 0 0; color: #788172; font-size: 13px; }
+.plants-page .plants-add-button { display: grid; place-items: center; box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; height: 44px; min-height: 44px; max-height: 44px; aspect-ratio: 1; padding: 0; flex: 0 0 44px; border: 0; border-radius: 50%; background: var(--accent-green); line-height: 0; }
+.plants-add-button svg { display: block; width: 22px; height: 22px; }
+.plants-page .plants-add-button:hover { filter: brightness(0.97); }
+.plants-stage { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr); gap: 20px; min-height: 0; }
+.plants-stage > .customer-house-model { inset: -160px -220px -110px -240px; transform: translate(-20%, -10px); }
+.plants-model-space { position: relative; z-index: 1; display: flex; align-items: flex-end; pointer-events: none; }
+.plants-panel { position: relative; z-index: 1; min-height: 0; padding: 0 8px 8px; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: thin; scrollbar-color: #dce1d7 transparent; scroll-padding: 12px; }
+.plant-home-card { margin-bottom: 14px; padding: 24px; border: 1px solid #e8ebdf; border-radius: var(--surface-radius); background: #fff; }
+.plant-home-card-selected { border-color: #d4dfc8; background: #fff; }
+.plant-card-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.plant-card-symbol { color: #67735b; }
+.plant-card-symbol svg { display: block; width: 30px; height: 30px; }
+.plants-page .plant-edit-button { display: grid; place-items: center; width: 32px; height: 32px; padding: 6px; border: 0; background: transparent; }
+.plant-edit-button svg { width: 18px; height: 18px; }
+.plant-home-card h2 { margin: 0 0 8px; font-size: 25px; font-weight: 500; letter-spacing: -0.6px; overflow-wrap: anywhere; }
+.plant-card-address { margin: 0; color: #7b8373; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.plant-card-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 22px 0; padding: 16px 0; border-block: 1px solid #e5e9dd; }
+.plant-card-metrics dt { color: #858d7b; font-size: 11px; }
+.plant-card-metrics dd { margin: 7px 0 0; font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+.plants-page .plant-name-button { display: inline-block; max-width: 100%; width: auto; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; }
+.plants-page .plant-name-button:hover:not(:disabled), .plants-page .plant-edit-button:hover:not(:disabled) { background: transparent; filter: brightness(0.85); }
+.plant-name-button:hover { text-decoration: underline; text-decoration-color: #cbd2c2; text-underline-offset: 5px; }
+.plants-notice { padding: 12px 16px; border-radius: 14px; background: #f0f7e6; color: #4a5b3d; font-size: 12px; }
+.plants-panel .request-form, .plants-panel .plant-details { width: 100%; margin-top: 0; padding: 24px; background: #fff; }
+.plants-panel .request-form { gap: 12px; }
+.plants-panel .request-form label { gap: 5px; }
+.plants-panel .request-form input:not([type='checkbox']) { padding: 9px 12px; border-radius: 12px; }
+.plants-panel .plant-details { margin-top: 16px; }
+.plant-details dl { overflow-wrap: anywhere; }
+.plant-details > button { margin-top: 20px; }
+@media (max-width: 900px) {
+  .dashboard-page > .dashboard-content.plants-page { height: calc(100dvh - 72px); padding: 8px 24px 20px; }
+  .plants-stage { grid-template-columns: minmax(0, 1fr) minmax(290px, 1fr); gap: 10px; }
+  .plant-home-card { padding: 20px; }
+}
+@media (max-width: 760px) {
+  .dashboard-page > .dashboard-content.plants-page { height: auto; min-height: calc(100dvh - 72px); overflow: clip; }
+  .plants-stage { grid-template-columns: minmax(0, 1fr); }
+  .plants-stage > .customer-house-model { inset: -35px -30px auto -50px; height: 340px; transform: translateX(-4%); }
+  .plants-model-space { min-height: 285px; }
+  .plants-panel { overflow: visible; }
+}
+@media (max-width: 520px) {
+  .dashboard-page > .dashboard-content.plants-page { padding: 8px 12px 24px; min-height: calc(100dvh - 64px); }
+  .plants-page-heading { gap: 12px; }
+  .plants-page-heading p { max-width: 190px; line-height: 1.5; }
+  .plants-stage > .customer-house-model { height: 300px; }
+  .plants-model-space { min-height: 245px; }
+  .plants-panel { padding-inline: 0; }
+}

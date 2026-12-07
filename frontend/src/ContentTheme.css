@@ -1,0 +1,18 @@
+:root { --page-background: #f1f2ed; }
+
+body,
+#root,
+.dashboard-page,
+.dashboard-sidebar,
+.dashboard-topbar,
+.dashboard-profile-page,
+.dashboard-blank-page,
+.login-page {
+  background: var(--page-background);
+}
+
+.dashboard-page > .dashboard-content,
+.dashboard-page > .customer-overview,
+.dashboard-page .dashboard-placeholder {
+  background: transparent;
+}

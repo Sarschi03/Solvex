@@ -1,0 +1,107 @@
+﻿/* Owner overview only; leave the navigation and header untouched. */
+.dashboard-page > .customer-overview.customer-overview-house {
+  width: 100%;
+  min-height: calc(100dvh - 84px);
+  padding-top: 0;
+  background: #fff;
+  overflow: clip;
+}
+.customer-overview-house .customer-welcome { position: relative; z-index: 1; margin-bottom: 12px; }
+.customer-overview-house .customer-welcome h1 { margin-top: 0; }
+.customer-overview-house .customer-welcome h1 > span { color: #60665b; }
+.customer-overview-house .customer-overview-top {
+  position: relative;
+  isolation: isolate;
+  height: clamp(340px, calc(100svh - 220px), 650px);
+  align-items: stretch;
+  margin-top: 0;
+}
+.customer-overview-house .customer-hero {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+}
+.customer-house-model {
+  position: absolute;
+  z-index: 0;
+  inset: -85px -35px -10px -65px;
+  transform: translateX(-10%);
+  width: auto;
+  min-height: 0;
+}
+@media (min-width: 761px) {
+  .customer-overview-house .customer-house-model {
+    inset: -135px -95px -45px -125px;
+    transform: translate(-10%, -25px);
+  }
+}
+.customer-house-model model-viewer {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+}
+.house-model-status {
+  position: absolute;
+  inset: auto 16px 16px;
+  margin: 0;
+  color: #60665b;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.customer-overview-house .customer-hero-caption {
+  position: static;
+  display: block;
+  flex-shrink: 0;
+  padding: 8px 20px 12px;
+  width: min(100%, 470px);
+  border-radius: var(--surface-radius);
+  background: transparent;
+  color: var(--accent-black);
+  text-decoration: none;
+  backdrop-filter: none;
+  pointer-events: auto;
+}
+.customer-overview-house .customer-hero h2 { margin: 0 0 8px; font-size: clamp(22px, 2vw, 28px); }
+.customer-overview-house .customer-quick-links { position: relative; z-index: 1; min-height: 0; padding-top: 0; }
+.customer-overview-house .customer-quick-links h2 { margin-top: 0; margin-bottom: 12px; }
+.customer-overview-house .customer-quick-list { min-height: 0; }
+.customer-overview-house .customer-quick-link { min-height: 0; gap: 12px; padding: 18px; }
+.customer-overview-house .customer-recommendations { margin-top: 60px; }
+.customer-overview-house .customer-recommendation-image { height: clamp(190px, 19vw, 260px); }
+.customer-overview-house .customer-recommendation:hover {
+  background: #fafbf8;
+  filter: brightness(0.985);
+}
+.customer-overview-house :is(.customer-quick-icon svg, .customer-hero-footer svg, .customer-card-footer svg) {
+  transition: transform 180ms ease;
+}
+.customer-overview-house :is(.customer-quick-link:hover, .customer-quick-link:focus-visible) .customer-quick-icon svg,
+.customer-overview-house :is(.customer-hero-caption:hover, .customer-hero-caption:focus-visible) .customer-hero-footer svg,
+.customer-overview-house :is(.customer-recommendation:hover, .customer-recommendation:focus-visible) .customer-card-footer svg {
+  transform: translateX(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .customer-overview-house :is(.customer-quick-icon svg, .customer-hero-footer svg, .customer-card-footer svg) { transition: none; transform: none !important; }
+}
+@media (max-width: 760px) {
+  .customer-overview-house .customer-overview-top { height: auto; }
+  .customer-house-model { inset: -35px -25px auto; height: 465px; transform: none; }
+  .customer-overview-house .customer-hero { height: 430px; }
+  .customer-overview-house .customer-quick-link { min-height: 155px; }
+}
+@media (max-width: 520px) {
+  .dashboard-page > .customer-overview.customer-overview-house { min-height: calc(100dvh - 64px); }
+  .customer-overview-house .customer-hero { height: 360px; }
+  .customer-house-model { inset: -20px -12px auto; height: 380px; }
+  .customer-overview-house .customer-hero-caption { padding: 8px 0 12px; }
+}
