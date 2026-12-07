@@ -1,0 +1,44 @@
+rules:
+  - id: solvex-empty-catch
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Prazen catch skrije napako. Obravnavaj jo ali vrni jasen rezultat.
+    pattern: 'try { ... } catch ($ERR) {}'
+  - id: solvex-focused-or-skipped-test
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Odstrani test.only/test.skip/describe.only/describe.skip; vsi testi morajo teči.
+    pattern-either:
+      - pattern: test.only(...)
+      - pattern: test.skip(...)
+      - pattern: it.only(...)
+      - pattern: it.skip(...)
+      - pattern: describe.only(...)
+      - pattern: describe.skip(...)
+      - pattern: test.fixme(...)
+  - id: solvex-unfinished-implementation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Nadomestna implementacija ne sodi v končano spremembo.
+    pattern-either:
+      - pattern: throw new Error("Not implemented")
+      - pattern: throw new Error("Not implemented.")
+      - pattern: throw new NotImplementedError(...)
+  - id: solvex-dynamic-evaluation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Ne izvajaj dinamične kode prek eval ali Function.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: solvex-sql-template-interpolation
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Vrednosti SQL podaj s parametri; preveri interpolirano poizvedbo.
+    paths:
+      include: [backend/src/**]
+    patterns:
+      - pattern: $DB.query($SQL, ...)
+      - metavariable-regex:
+          metavariable: $SQL
+          regex: '(?is)^`\s*(SELECT|INSERT|UPDATE|DELETE).*\$\{'

@@ -30,7 +30,8 @@ in poslovna pravila, ne notranje razporeditve kode.
 - Ohrani `localStorage.clear()`, `cleanup()` in `vi.unstubAllGlobals()`, da se
   prijava in pripeti servisi ne prenašajo med testi.
 - Ti testi ne dokazujejo povezave pravega brskalnika z API-jem; za ročno preverjanje
-  lokalne poti uporabi konfigurirani Playwright MCP brez zapisov v produkcijo.
+  lokalne poti uporabi `npm test --prefix e2e`: pet Playwright tokov uporablja pravo
+  aplikacijo in začasno lokalno PostgreSQL shemo (namestitev v dokumentu 13).
 
 ## Preverjanje in poročanje
 

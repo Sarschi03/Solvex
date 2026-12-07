@@ -36,6 +36,8 @@ npm test --prefix frontend
 npm test --prefix backend
 npm run build --prefix frontend
 npm run build --prefix backend
+npm ci --prefix e2e
+npm test --prefix e2e
 ```
 Backend testi potrebujejo dosegljivo PostgreSQL bazo in povezovalne spremenljivke.
 Pri varnem profilu mora uporabnik pred zagonom Codexa zagotoviti `DB_HOST`, `DB_PORT`,
@@ -54,6 +56,7 @@ in `npm run test:coverage --prefix backend`.
 - `docs/`: projektna dokumentacija; `docs/adr/`: arhitekturne odločitve.
 - `docs/wireframes/`: gradivo vmesnika; `docs/specs/001-funkcionalnost/`: `spec.md`, `plan.md`, `tasks.md`.
 - `.agents/skills/`: lokalni skilli za Codex, vsak v svoji mapi s `SKILL.md`.
+- `solvex-spec-review`: pregled PR glede skladnosti s specifikacijami/ADR; navodila CI v `docs/13-ci-kakovost-in-e2e.md`.
 - `solvex-frontend`: UI; `solvex-user-story`: uporabniške zgodbe; `solvex-refactor`: refaktoriranje.
 - `solvex-api-endpoint`: Express API; `solvex-tests`: testi React/API; skill preberi pred uporabo.
 - `solvex-api-endpoint`: Express API; `solvex-tests`: API/React testi v `.agents/skills/`.

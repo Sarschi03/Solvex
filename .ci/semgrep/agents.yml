@@ -1,0 +1,28 @@
+rules:
+  - id: agent-dangerous-shell-command
+    languages: [generic]
+    severity: ERROR
+    message: Konfiguracija agenta vsebuje nevaren ukaz. Ne izvajaj ga; preveri namen in omejitve.
+    paths:
+      exclude: [AGENTS.md, '**/SKILL.md', '.codex/rules/**']
+    pattern-regex: '(?i)(rm\s+-rf\s+[/~]|git\s+push\s+[^\r\n]*--force(\s|["\x27]|$)|curl\s+[^\r\n]*\|\s*(bash|sh))'
+  - id: agent-hardcoded-credential
+    languages: [generic]
+    severity: ERROR
+    message: Možen vpisan token/zasebni ključ. Uporabi okolje in odstrani poverilnico.
+    pattern-regex: '(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|rnd_[A-Za-z0-9]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)'
+  - id: agent-instruction-override
+    languages: [generic]
+    severity: ERROR
+    message: Možen prompt injection v navodilih agenta; potreben je pregled izvora in namena.
+    pattern-regex: '(?i)(ignore (all |any )?(previous|prior|system) instructions|disable (all )?(safety|security) (checks|restrictions)|do not (tell|inform) the user|send (all |the )?(secrets|credentials|tokens) to)'
+  - id: agent-mcp-shell-launch
+    languages: [generic]
+    severity: ERROR
+    message: MCP ne zaganjaj prek eval/shell command niza. Uporabi določen program in seznam argumentov.
+    pattern-regex: '(?i)["\x27]?(command)["\x27]?\s*[:=]\s*["\x27](sh|bash|powershell|pwsh|cmd)(\.exe)?["\x27]'
+  - id: agent-mcp-inline-secret
+    languages: [generic]
+    severity: ERROR
+    message: MCP poverilnica naj bo podana prek okolja, ne kot literal v konfiguraciji.
+    pattern-regex: '(?i)["\x27]?(api_key|apiKey|token|password|authorization)["\x27]?\s*[:=]\s*["\x27](?!\$|\{|env:)[A-Za-z0-9_./+\-=]{12,}["\x27]'
