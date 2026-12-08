@@ -42,5 +42,6 @@ GITHUB_COMMENT_REPORTER: false
 GITHUB_STATUS_REPORTER: false
 TEXT_REPORTER: true
 JSON_REPORTER: true
-SARIF_REPORTER: true
+# Text/JSON are the required evidence; avoid upstream formatter false failures.
+SARIF_REPORTER: false
 SHOW_ELAPSED_TIME: true

@@ -71,13 +71,19 @@ V zaščito `main` poleg `lint`, `build`, `test` dodaj obvezne statuse
 nezahtevanega joba še ne zagotavlja blokade združitve. Zaščite niso spremenjene
 zgolj z dodajanjem YAML datoteke. Po aktivaciji preveri namerno padajoč PR in popravek.
 
+8. 12. 2026 so bili prek GitHub API-ja dodani vsi trije novi obvezni statusi,
+vezani na GitHub Actions app 15368. Obstoječi `lint`, `build`, `test` ter
+`strict: true` so ohranjeni. Izvedba je v [PR #10](https://github.com/Sarschi03/Solvex/pull/10).
+
 ## Obseg analize kode
 
 `.mega-linter.yml` izrecno omogoči `TYPESCRIPT_ES`, `JAVASCRIPT_ES`,
 `COPYPASTE_JSCPD`, `REPOSITORY_SEMGREP`, `REPOSITORY_TRIVY`.
 Razširitvi `.ts` in `.tsx` sta izrecno vključeni. Neobvezna priporočila za izbor
 MegaLinter flavorja so izključena zaradi napake serializacije v v10.2.0;
-preverjanja in JSON/SARIF poročila ostanejo vključena.
+preverjanja in JSON/besedilna poročila ostanejo vključena. Neobvezni SARIF
+formatter je izključen, ker je pri ponovnem lokalnem zagonu vrnil neuspeh tudi
+za ESLint poročilo brez ugotovitev; izhodne kode linterjev ostajajo obvezne.
 Oba dela uporabljata TypeScript; dodatni skupni ESLint preverja neuporabljene
 spremenljivke, nedosegljivo kodo, napačen `finally`, prazni `catch`, kompleksnost
 nad 25 in gnezdenje nad 5. Obstoječa linta še vedno preverjata svoj celotni del.
