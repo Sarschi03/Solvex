@@ -1,6 +1,8 @@
 APPLY_FIXES: none
 VALIDATE_ALL_CODEBASE: false
 DISABLE_ERRORS: false
+# Avoid v10.2.0 JSON serialization failures in optional flavor recommendations.
+FLAVOR_SUGGESTIONS: false
 ENABLE_LINTERS:
   - TYPESCRIPT_ES
   - JAVASCRIPT_ES
@@ -20,6 +22,7 @@ EXCLUDED_DIRECTORIES:
   - quality-reports
 TYPESCRIPT_ES_CONFIG_FILE: eslint.config.mjs
 TYPESCRIPT_ES_CLI_EXECUTABLE: backend/node_modules/.bin/eslint
+TYPESCRIPT_ES_FILE_EXTENSIONS: [.ts, .tsx]
 JAVASCRIPT_ES_CONFIG_FILE: eslint.config.mjs
 JAVASCRIPT_ES_CLI_EXECUTABLE: backend/node_modules/.bin/eslint
 JAVASCRIPT_ES_FILE_EXTENSIONS: [.js, .mjs, .cjs]

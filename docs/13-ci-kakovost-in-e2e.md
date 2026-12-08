@@ -75,6 +75,9 @@ zgolj z dodajanjem YAML datoteke. Po aktivaciji preveri namerno padajoč PR in p
 
 `.mega-linter.yml` izrecno omogoči `TYPESCRIPT_ES`, `JAVASCRIPT_ES`,
 `COPYPASTE_JSCPD`, `REPOSITORY_SEMGREP`, `REPOSITORY_TRIVY`.
+Razširitvi `.ts` in `.tsx` sta izrecno vključeni. Neobvezna priporočila za izbor
+MegaLinter flavorja so izključena zaradi napake serializacije v v10.2.0;
+preverjanja in JSON/SARIF poročila ostanejo vključena.
 Oba dela uporabljata TypeScript; dodatni skupni ESLint preverja neuporabljene
 spremenljivke, nedosegljivo kodo, napačen `finally`, prazni `catch`, kompleksnost
 nad 25 in gnezdenje nad 5. Obstoječa linta še vedno preverjata svoj celotni del.
@@ -130,6 +133,32 @@ API-ja ali domnevamo dostopa do GitHub Agentic Workflows.
 Primer: »Uporabi $solvex-spec-review in preveri PR #7 glede na njegove
 specifikacije ter ADR-je. Navedi SHA, mesta odstopanj in predlagane popravke.«
 Dejanski preizkus: [pregled PR #7](reviews/007-agents-skladnost.md).
+
+## Rezultati lokalnega preverjanja
+
+Preverjeno 7.–8. 12. 2026 na veji `feat/ci-quality-e2e`:
+
+- 5/5 Playwright E2E tokov; 105/105 API testov; 85/85 React testov.
+- Oba obstoječa linta in obe gradnji uspešni; E2E TypeScript in testni API typecheck uspešna.
+- 23/23 testov obstoječih varnostnih hookov uspešnih.
+- MegaLinter: vseh pet omogočenih preverjanj uspešnih, JSON `return_code: 0`.
+  Dodatno je preverjena dejanska React `.tsx` datoteka z istim ESLint konfiguratorjem.
+- JSCPD: analiziranih 6 dovolj dolgih spremenjenih datotek (307 vrstic), 0 podvajanja;
+  sedma datoteka je krajša od minimalnega bloka 10 vrstic.
+- Statični pregled agenta: 10 datotek, 5 pravil, brez ugotovitev; pozitivni in
+  negativni vzorci pravil uspešni. Noben MCP strežnik se med pregledom ni zagnal.
+- Namerno padajoč začasen E2E test: potrjena koda 1 in neprazen video WebM;
+  začasni test je odstranjen, nato običajnih 5 tokov ponovno uspešnih.
+- `actionlint` za oba nova workflowa uspešen; `AGENTS.md` ostaja pod 150 vrsticami.
+
+Prvi Trivy pregled je pravilno padel zaradi treh HIGH/CRITICAL objav za
+`cross-spawn` 7.0.6. Oba zaklenjena grafa sta posodobljena na 7.1.2; ponovljeni
+pregled je uspešen. To ni trditev o odsotnosti vseh možnih ranljivosti: prag
+cevovoda je HIGH/CRITICAL, npm audit še navaja ugotovitve stopnje moderate.
+Poslovna izvorna koda, migracije in produkcijska namestitev niso spremenjene.
+
+GitHub zagon in delovanje komentarjev po prvi aktivaciji preveri ločeno;
+lokalni uspeh ni nadomestilo za dejanski rezultat Actions ali uporabnikov pregled PR.
 
 ## Viri za vzdrževanje
 
