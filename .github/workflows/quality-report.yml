@@ -1,0 +1,41 @@
+name: Quality PR comments
+
+on:
+  workflow_run:
+    workflows: ['Quality gates', 'CI/CD']
+    types: [completed]
+
+# This workflow runs from main, never checks out or executes PR code/artifacts.
+permissions:
+  actions: read
+  pull-requests: write
+  contents: read
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const run = context.payload.workflow_run;
+            const repo = context.repo;
+            const linked = run.pull_requests ?? [];
+            // Fork workflow runs may omit pull_requests; resolve by immutable head SHA.
+            const prs = linked.length ? linked : (await github.rest.repos.listPullRequestsAssociatedWithCommit({ ...repo, commit_sha: run.head_sha })).data;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, { ...repo, run_id: run.id });
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { ...repo, run_id: run.id });
+            for (const candidate of prs) {
+              const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number: candidate.number });
+              if (pr.base.ref !== 'main' || pr.state !== 'open' || pr.head.sha !== run.head_sha) continue;
+              const marker = `<!-- solvex-quality:${run.workflow_id} -->`;
+              const rows = jobs.map(job => `| ${job.name.replace(/[|\r\n]/g, ' ')} | ${job.conclusion ?? job.status} | [Dnevnik](${job.html_url}) |`).join('\n');
+              const files = artifacts.filter(a => !a.expired).map(a => `- [${a.name}](${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${run.id}/artifacts/${a.id})`).join('\n');
+              const body = `${marker}\n**${run.name}: ${run.conclusion}**\n\nCommit: \`${run.head_sha}\`\n\n| Preverjanje | Rezultat | Podrobnosti |\n| --- | --- | --- |\n${rows}\n\n${files || 'Artefakti niso na voljo; preveri dnevnike.'}\n\nE2E artefakt vsebuje HTML poročilo in ob neuspehu videoposnetek, posnetek zaslona ter trace. Poročila analize vsebujejo ugotovitve in mesta v kodi.\n\n[Celoten zagon](${run.html_url})`;
+              const comments = await github.paginate(github.rest.issues.listComments, { ...repo, issue_number: pr.number });
+              const previous = comments.find(c => c.user?.type === 'Bot' && c.body?.includes(marker));
+              if (previous) await github.rest.issues.updateComment({ ...repo, comment_id: previous.id, body });
+              else await github.rest.issues.createComment({ ...repo, issue_number: pr.number, body });
+            }

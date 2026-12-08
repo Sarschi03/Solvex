@@ -1,0 +1,148 @@
+name: Quality gates
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: solvex_e2e_ci
+          POSTGRES_USER: solvex
+          POSTGRES_PASSWORD: ci_only_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U solvex -d solvex_e2e_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: solvex_e2e_ci
+      DB_USER: solvex
+      DB_PASSWORD: ci_only_password
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+            e2e/package-lock.json
+      - run: npm ci --prefix backend
+      - run: npm ci --prefix frontend
+      - run: npm ci --prefix e2e
+      - run: npm run typecheck --prefix e2e
+      - run: npx --prefix e2e playwright install --with-deps chromium
+      - name: Five real browser journeys
+        run: npm test --prefix e2e
+      - name: Browser report, failed-test videos and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report-and-videos
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          if-no-files-found: warn
+          retention-days: 7
+
+  megalinter:
+    name: megalinter
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci --prefix backend --ignore-scripts
+      - name: Prepare changed sources for project-scoped duplication detection
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node .ci/prepare-changed.mjs "$BASE_SHA" "$HEAD_SHA"
+      - name: Changed-source quality and security; dependency vulnerabilities
+        uses: oxsecurity/megalinter/flavors/javascript@v10.2.0
+        env:
+          VALIDATE_ALL_CODEBASE: false
+          DEFAULT_BRANCH: main
+      - name: Save code analysis reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-analysis-reports
+          path: |
+            megalinter-reports/
+            quality-reports/changed-files.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  agent-security:
+    name: agent-security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect agent configuration changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', os.environ['BASE_SHA'] + '...' + os.environ['HEAD_SHA']]).decode().split('\0')
+          relevant = os.environ.get('EVENT_NAME') == 'workflow_dispatch' or any(re.search(r'(^|/)SKILL\.md$|^AGENTS\.md$|^\.mcp\.json$|^\.github/mcp\.json$|^\.codex/|^\.agents/|^\.ci/semgrep/agents\.yml$', path) for path in changed if path)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('run=' + str(relevant).lower() + '\n')
+          PY
+      - uses: actions/setup-python@v6
+        if: steps.changes.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install static scanner
+        if: steps.changes.outputs.run == 'true'
+        run: pip install semgrep==1.188.0
+      - name: Static agent scan without starting MCP processes
+        if: steps.changes.outputs.run == 'true'
+        run: |
+          mkdir -p quality-reports
+          python3 .ci/test-static-rules.py
+          python3 .ci/scan-agents.py
+      - name: No relevant configuration changes
+        if: steps.changes.outputs.run != 'true'
+        run: echo 'Agent scan not needed; no agent configuration changed.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.changes.outputs.run == 'true'
+        with:
+          name: agent-security-report
+          path: quality-reports/agent-security.json
+          if-no-files-found: warn
+          retention-days: 7

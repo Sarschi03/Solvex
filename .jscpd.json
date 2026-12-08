@@ -1,0 +1,9 @@
+{
+  "path": ["quality-reports/changed"],
+  "threshold": 10,
+  "minLines": 10,
+  "minTokens": 100,
+  "format": ["typescript", "tsx", "javascript"],
+  "reporters": ["console", "json", "html"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/.vercel/**", "**/generated/**", "**/playwright-report/**", "**/test-results/**"]
+}

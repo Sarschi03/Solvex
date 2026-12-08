@@ -1,6 +1,7 @@
 [![CI/CD](https://github.com/Sarschi03/Solvex/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/Sarschi03/Solvex/actions/workflows/ci-cd.yml)
 
 ## Solvex - opis projekta
+Razširitev CI: [E2E-testi, analiza kode in pregled agenta](docs/13-ci-kakovost-in-e2e.md).
 Lokalni MCP za Codex (elektrarne in zahtevki): [namestitev, orodja in demonstracija](mcp-server/README.md).
 
 Solvex je spletna rešitev za lastnike sončnih elektrarn, ki želijo prijaviti napako ali naročiti redni pregled svoje elektrarne. Serviserji preko sistema prejemajo delovne naloge, beležijo ugotovljene napake, opravljeno delo in pripravljajo poročila o servisih. Vodja servisa uporablja rešitev za razporejanje servisov, dodeljevanje nalog in spremljanje zaloge rezervnih delov. Sistem lastnikom omogoča tudi pregled zgodovine servisov in pridobivanje priporočil za prihodnje preglede.
