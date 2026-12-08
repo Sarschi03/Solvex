@@ -72,7 +72,7 @@ test('Vodja oceni zahtevek, dodeli termin in serviser vidi svoje delo', async ({
   const card = page.getByRole('article').filter({ hasText: 'Elektrarna E2E 4' })
   await card.getByLabel('Določi nujnost').selectOption('nujno')
   await card.getByRole('button', { name: 'Shrani nujnost' }).click()
-  await expect(page.getByRole('status')).toContainText('Nujnost je shranjena')
+  await expect(page.getByRole('status').filter({ hasText: 'Nujnost je shranjena' })).toBeVisible()
   await card.getByRole('button', { name: 'Dodeli servis' }).click()
   const form = page.getByRole('form', { name: 'Razporeditev servisa' })
   const day = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10)

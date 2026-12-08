@@ -166,6 +166,12 @@ Poslovna izvorna koda, migracije in produkcijska namestitev niso spremenjene.
 GitHub zagon in delovanje komentarjev po prvi aktivaciji preveri ločeno;
 lokalni uspeh ni nadomestilo za dejanski rezultat Actions ali uporabnikov pregled PR.
 
+Dejanski GitHub zagon [48052730560](https://github.com/Sarschi03/Solvex/actions/runs/48052730560)
+je uspešno izvedel MegaLinter in agent scan ter pravilno zavrnil E2E zaradi
+dvoumnega lokatorja sporočila v testu dodelitve. Lokator je popravljen na
+konkretno potrditev, brez preskoka testa ali ponavljanja. [Artefakt neuspeha z videom](https://github.com/Sarschi03/Solvex/actions/runs/48052730560/artifacts/16163447939)
+je dokaz delovanja shranjevanja ob napaki. Končni rezultat popravka preveri na PR.
+
 ## Viri za vzdrževanje
 
 - [Playwright konfiguracija](https://playwright.dev/docs/test-configuration)
