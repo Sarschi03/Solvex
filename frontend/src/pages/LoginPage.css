@@ -51,6 +51,7 @@
   text-align: center;
 }
 .login-panel .login-form { width: 100%; max-width: 280px; gap: 20px; margin: 0 auto; }
+.login-page:not(.registration-page) .login-intro { margin-bottom: 56px; }
 .registration-roles { display: flex; justify-content: center; gap: 14px; margin: 20px 0; font-size: 12px; }
 .registration-roles a { color: #69725d; text-underline-offset: 4px; }
 .registration-roles a[aria-current] { color: var(--accent-black); font-weight: 600; }
@@ -93,16 +94,22 @@
 .registration-page .login-note { display: block; }
 .registration-page .registration-form { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .registration-wide { grid-column: 1 / -1; }
-.login-panel-caption {
-  position: absolute;
-  bottom: 28px;
-  color: #939b89;
-  font-size: 10px;
-  letter-spacing: 0.2px;
-}
+.registration-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.registration-fields[hidden] { display: none; }
+.registration-content { position: relative; top: 16px; }
+.registration-progress { display: flex; justify-content: center; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.registration-progress li { width: 8px; height: 8px; border-radius: 50%; background: #c7cbc3; }
+.registration-progress li[aria-current="step"] { background: var(--accent-green); }
+.registration-actions { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 14px; }
+.registration-actions .submit-button { margin-top: 0; }
+.registration-back { height: 40px; padding: 0 14px; border: 1px solid #dee3d5; border-radius: var(--login-radius); background: transparent; color: #616957; font: inherit; font-size: 12px; cursor: pointer; }
+.registration-back:disabled { cursor: wait; }
 
 .login-mosaic {
   --mosaic-gap: 9px;
+  /* Preserve the uploaded photograph's 2000 × 1333 aspect ratio across tiles. */
+  --mosaic-photo-width: 150.0375cqh;
+  --mosaic-photo-height: 66.65cqw;
   position: relative;
   display: grid;
   container-type: size;
@@ -123,10 +130,10 @@
   overflow: hidden;
   border-radius: var(--login-radius);
   background-image: var(--solar-photo);
-  background-size: max(100cqw, 132.64cqh) max(75.39cqw, 100cqh);
+  background-size: max(100cqw, var(--mosaic-photo-width, 132.64cqh)) max(var(--mosaic-photo-height, 75.39cqw), 100cqh);
   background-position:
-    calc((100cqw - max(100cqw, 132.64cqh)) / 2 - var(--tile-x))
-    calc((100cqh - max(75.39cqw, 100cqh)) / 2 - var(--tile-y));
+    calc((100cqw - max(100cqw, var(--mosaic-photo-width, 132.64cqh))) / 2 - var(--tile-x))
+    calc((100cqh - max(var(--mosaic-photo-height, 75.39cqw), 100cqh)) / 2 - var(--tile-y));
   background-repeat: no-repeat;
 }
 .mosaic-photo-blurred::after {
@@ -165,12 +172,12 @@
   .login-panel .field input { height: 40px; }
   .login-panel .submit-button { height: 40px; margin-top: 4px; }
   .login-note { margin-top: 16px; }
-  .login-panel-caption { bottom: 0; }
   .registration-page { grid-template-rows: minmax(0, 1fr); }
   .registration-page .login-mosaic { display: none; }
 }
 @media (max-height: 650px) {
-  .login-kicker, .login-panel-caption { display: none; }
+  .login-kicker { display: none; }
+  .login-page:not(.registration-page) .login-intro { margin-bottom: 32px; }
   .login-intro { margin: 10px 0 18px; }
   .login-panel .login-form { gap: 14px; }
   .login-panel .field input { height: 38px; }

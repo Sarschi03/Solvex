@@ -24,7 +24,7 @@ export function OwnerHouseModel() {
     <div className="customer-house-model">
       {createElement('model-viewer', {
         ref: model,
-        src: '/models/solar-house.glb?v=2',
+        src: '/models/solar-house.glb?v=3',
         alt: 'Tridimenzionalni model svetlo sive hiše s sončnimi paneli. Povleci za vrtenje.',
         'camera-controls': true,
         'disable-zoom': true,
@@ -34,9 +34,10 @@ export function OwnerHouseModel() {
         'min-camera-orbit': 'auto 30deg auto',
         'max-camera-orbit': 'auto 85deg auto',
         'field-of-view': '30deg',
-        'shadow-intensity': '0.5',
+        'environment-image': 'legacy',
+        'shadow-intensity': '0.85',
         'shadow-softness': '1',
-        exposure: '1',
+        exposure: '0.75',
         'interaction-prompt': 'none',
         loading: 'eager',
       })}

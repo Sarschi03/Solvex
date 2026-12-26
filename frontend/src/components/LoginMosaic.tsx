@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react'
-import solarPhoto from '../assets/solar-technician.jpg'
+import solarPhoto from '../assets/solar-team.jpg'
 import { mosaicCells, mosaicCheckpoints } from './loginMosaicMotion'
 
 const cardColors = ['green', 'black', 'white'] as const
 
-export function LoginMosaic({ animate = false }: { animate?: boolean }) {
+export function LoginMosaic({ animate = false, photo = solarPhoto, photoLabel = 'Servisna ekipa ob sončnih panelih' }: { animate?: boolean; photo?: string; photoLabel?: string }) {
   return (
-    <section className={`login-mosaic${animate ? ' login-mosaic-animated' : ''}`} aria-label="Serviserka ob sončnih panelih"
-      style={{ '--solar-photo': `url("${solarPhoto}")` } as CSSProperties}>
+    <section className={`login-mosaic${animate ? ' login-mosaic-animated' : ''}`} aria-label={photoLabel}
+      style={{ '--solar-photo': `url("${photo}")` } as CSSProperties}>
       {mosaicCells.map((cell, index) => (
         <div key={index} className={`mosaic-photo${[0, 7, 14].includes(index) ? ' mosaic-photo-blurred' : ''}`} aria-hidden="true"
           style={{ '--tile-x': cell.x, '--tile-y': cell.y } as CSSProperties} />

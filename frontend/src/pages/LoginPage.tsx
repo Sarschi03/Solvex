@@ -13,7 +13,6 @@ export default function LoginPage({ auth }: { auth: AuthState }) {
           <LoginForm auth={auth} />
           <p className="login-note">Še nimaš računa? <a href="#registracija">Registracija</a></p>
         </div>
-        <span className="login-panel-caption">Skrb za energijo na enem mestu.</span>
       </section>
       <LoginMosaic animate />
     </main>

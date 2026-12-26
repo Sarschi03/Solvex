@@ -29,4 +29,26 @@ describe('Razporeditev in obvestila',()=>{
     vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({services:[{id:'1',solar_plant_name:'Dom',installation_address:'Test 1',city:'Maribor',urgency:'nujno',scheduled_at:'2090-01-01T09:00:00Z',scheduled_end_at:'2090-01-01T10:00:00Z',assignments:[{employee_id:'2',first_name:'Jan',last_name:'Test',is_leader:true}]}]})))
     render(<CalendarPage/>);expect(await screen.findByText('Ekipa: Jan Test (vodja)')).toBeTruthy()
   })
+  it('vodja filtrira termine po dnevu in zamenja mesec', async () => {
+    const user = userEvent.setup()
+    const date = new Date()
+    date.setDate(12)
+    date.setHours(23, 0, 0, 0)
+    const service = { id: '1', solar_plant_name: 'Dom', assignments: [], scheduled_at: date.toISOString(),
+      scheduled_end_at: new Date(date.getTime() + 7200000).toISOString() }
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ services: [service] })))
+    render(<CalendarPage showMonthGrid />)
+    await screen.findByText('#1 · Dom')
+    expect(screen.getAllByRole('button', { name: /Število terminov: 1$/ })).toHaveLength(2)
+    await user.click(screen.getAllByRole('button', { name: /Število terminov: 0$/ })[0])
+    expect(screen.getByText('Na izbrani dan ni terminov.')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Prikaži vse' }))
+    expect(screen.getByText('#1 · Dom')).toBeTruthy()
+    const month = screen.getByLabelText<HTMLInputElement>('Mesec')
+    const initial = month.value
+    await user.click(screen.getByRole('button', { name: 'Naslednji mesec' }))
+    expect(month.value).not.toBe(initial)
+    await user.click(screen.getByRole('button', { name: 'Danes' }))
+    expect(month.value).toBe(initial)
+  })
 })

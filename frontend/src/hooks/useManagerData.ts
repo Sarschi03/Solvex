@@ -8,7 +8,7 @@ export type ManagerRequest = CustomerRequest & {
   customer_first_name: string; customer_last_name: string; customer_email: string; customer_phone: string | null
   installed_capacity_kw: string | null; manufacturer: string | null; installation_year: number | null
 }
-export type ManagerEmployee = { id: string; first_name: string; last_name: string; email: string; service_type: string; active_services: number }
+export type ManagerEmployee = { id: string; first_name: string; last_name: string; email: string; profile_image_data: string | null; service_type: string; active_services: number }
 type ManagerData = {
   overview?: { active_services: number; pending_requests: number; employees: number; submitted_reports: number }
   services?: Service[]; reports?: ServiceReport[]; requests?: ManagerRequest[]; employees?: ManagerEmployee[]

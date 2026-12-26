@@ -54,7 +54,7 @@ describe('Prijava zaposlenega', () => {
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
     await login()
-    expect(await screen.findByRole('heading', { name: 'Živjo, Test!' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /Test,\s*kakšna je tvoja energija danes\?/ })).toBeTruthy()
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/login', expect.objectContaining({ method: 'POST', body: JSON.stringify({ identifier: employee.email, password: 'TestPassword123!' }) }))
     expect(fetchMock).toHaveBeenCalledWith('/api/employees/1/services', expect.anything())
   })
@@ -76,9 +76,9 @@ describe('Prijava zaposlenega', () => {
     expect(screen.getByRole('heading', { name: 'Moj profil' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Odpri profil' }).getAttribute('aria-current')).toBe('page')
     expect(screen.queryByRole('button', { name: 'Profil' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: 'Živjo, Test!' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: /Test,\s*kakšna je tvoja energija danes\?/ })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Servisi' }))
-    expect(await screen.findByRole('heading', { name: 'Živjo, Test!' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /Test,\s*kakšna je tvoja energija danes\?/ })).toBeTruthy()
     await user.click(screen.getByRole('button', { name: 'Koledar' }))
     expect(screen.getByRole('heading', { name: 'Koledar terminov' })).toBeTruthy()
     const logout = screen.getByRole('button', { name: 'Odjava' })
@@ -117,7 +117,7 @@ describe('Prijava zaposlenega', () => {
     expect(screen.getByLabelText('E-pošta ali uporabniško ime')).toHaveProperty('value', '')
     expect(screen.getByLabelText('Geslo')).toHaveProperty('value', '')
     await login()
-    expect(await screen.findByRole('heading', { name: 'Živjo, Test!' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /Test,\s*kakšna je tvoja energija danes\?/ })).toBeTruthy()
   })
 
   it('po ponovni prijavi obnovi pripete servise iz lokalne shrambe', async () => {
@@ -163,9 +163,11 @@ describe('Prijava zaposlenega', () => {
 describe('Registracija lastnika', () => {
   async function fillRegistration() {
     const user = userEvent.setup()
+    await user.type(screen.getByLabelText('E-poštni naslov'), 'ana@test.si')
+    await user.type(screen.getByLabelText('Geslo (vsaj 8 znakov)'), 'Password123!')
+    await user.click(screen.getByRole('button', { name: 'Nadaljuj' }))
     for (const [label, value] of [
-      ['Ime', 'Ana'], ['Priimek', 'Novak'], ['E-poštni naslov', 'ana@test.si'],
-      ['Geslo (vsaj 8 znakov)', 'Password123!'], ['Naslov', 'Test 1'],
+      ['Ime', 'Ana'], ['Priimek', 'Novak'], ['Naslov', 'Test 1'],
       ['Poštna številka', '2000'], ['Kraj', 'Maribor'],
     ]) {
       await user.type(screen.getByLabelText(label), value)
@@ -178,10 +180,10 @@ describe('Registracija lastnika', () => {
     const user = userEvent.setup()
     await user.click(screen.getByRole('link', { name: 'Registracija' }))
     expect(await screen.findByRole('heading', { name: 'Registracija' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: 'Serviserka ob sončnih panelih' }).classList.contains('login-mosaic-animated')).toBe(true)
+    expect(screen.getByRole('region', { name: 'Servisna ekipa ob sončnih panelih' }).classList.contains('login-mosaic-animated')).toBe(true)
     await user.click(screen.getByRole('link', { name: 'Prijava' }))
     expect(await screen.findByRole('heading', { name: 'Prijava v račun' })).toBeTruthy()
-    expect(screen.getByRole('region', { name: 'Serviserka ob sončnih panelih' }).classList.contains('login-mosaic-animated')).toBe(true)
+    expect(screen.getByRole('region', { name: 'Servisna ekipa ob sončnih panelih' }).classList.contains('login-mosaic-animated')).toBe(true)
   })
 
   it('pošlje registracijo lastnika in ga ne prijavi kot zaposlenega', async () => {
@@ -192,8 +194,8 @@ describe('Registracija lastnika', () => {
     await fillRegistration()
     expect(fetchMock).toHaveBeenCalledWith('/api/customers/register', expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ firstName: 'Ana', lastName: 'Novak', email: 'ana@test.si', password: 'Password123!', address: 'Test 1', postalCode: '2000', city: 'Maribor' }),
     }))
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ firstName: 'Ana', lastName: 'Novak', email: 'ana@test.si', password: 'Password123!', address: 'Test 1', postalCode: '2000', city: 'Maribor' })
     expect((await screen.findByRole('status')).textContent).toContain('Račun je ustvarjen')
     expect(screen.queryByRole('button', { name: 'Odjava' })).toBeNull()
   })

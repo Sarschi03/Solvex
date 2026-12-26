@@ -139,6 +139,9 @@ in vrne račun z vlogo, določeno ob registraciji. `identifier` je e-pošta ali 
 uporabniško ime; spremenjena vloga v zahtevi ne vpliva na prijavo.
 Na strani Registracija so trije ločeni obrazci:
 `#registracija/lastnik`, `#registracija/serviser` in `#registracija/vodja`.
+Registracija poteka v dveh korakih: najprej e-pošta in geslo, nato osebni in
+kontaktni podatki glede na vlogo. »Nazaj« ohrani že vnesene podatke; račun se
+ustvari šele ob končni oddaji drugega koraka.
 Po izrecni odločitvi za ta šolski projekt je registracija vseh treh vrst javna,
 brez vabil ali potrjevanja. Vloga se določi na strežniku glede na registracijsko pot;
 polje `role` v zahtevi ne spremeni pravic. E-pošta je enolična znotraj vrste računa.

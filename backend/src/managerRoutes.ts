@@ -31,7 +31,7 @@ export function installManagerRoutes(router: Router, pool: Pool) {
   });
   router.get("/managers/employees", requireSession(pool, ["manager"]), async (_request, response) => {
     try {
-      const result = await pool.query(`SELECT e.id,e.first_name,e.last_name,e.email,e.service_type,
+      const result = await pool.query(`SELECT e.id,e.first_name,e.last_name,e.email,e.service_type,e.profile_image_data,
         COUNT(s.id) FILTER (WHERE s.status NOT IN ('completed','cancelled'))::int AS active_services
         FROM employees e LEFT JOIN services s ON ${assignedTo("e.id")}
         GROUP BY e.id ORDER BY e.last_name,e.first_name,e.id`);

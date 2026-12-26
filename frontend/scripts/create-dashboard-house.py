@@ -30,6 +30,11 @@ plaster = material("Pearl grey plaster", (0.69, 0.71, 0.72))
 trim = material("Chalk white frames", (0.88, 0.89, 0.88))
 roof = material("Standing seam silver", (0.63, 0.66, 0.69), 0.25)
 glass = material("Quiet grey glazing", (0.34, 0.39, 0.42), 0.35, 0.28)
+window_light = glass.copy()
+window_light.name = "Warm window light"
+window_shader = window_light.node_tree.nodes["Principled BSDF"]
+window_shader.inputs["Emission Color"].default_value = (0.72, 0.34, 0.08, 1)
+window_shader.inputs["Emission Strength"].default_value = 1
 panel = material("Graphite solar cells", (0.055, 0.067, 0.083), 0.18, 0.4)
 cell_line = material("Solar cell fine grid", (0.10, 0.12, 0.14), 0.15)
 base = material("Porcelain foundation", (0.79, 0.81, 0.78))
@@ -92,11 +97,11 @@ for index in range(6):
 # Exterior glazing is opaque: no interior geometry, furniture, appliances or props.
 for x in [-1.8, 0.0, 1.8]:
     box("Front window reveal", (x, -2.425, 1.9), (1.27, 0.11, 1.68), trim, 0.025)
-    box("Front opaque window", (x, -2.495, 1.9), (1.10, 0.035, 1.48), glass, 0.01)
+    box("Front opaque window", (x, -2.495, 1.9), (1.10, 0.035, 1.48), window_light, 0.01)
     box("Front window mullion", (x, -2.522, 1.9), (0.035, 0.025, 1.5), trim, 0.005)
     box("Window sill", (x, -2.52, 1.04), (1.39, 0.28, 0.085), trim, 0.015)
 box("Gable upper window frame", (-3.34, 0, 3.43), (0.11, 1.45, 1.15), trim)
-box("Gable upper opaque glazing", (-3.405, 0, 3.43), (0.025, 1.29, 0.99), glass, 0.008)
+box("Gable upper opaque glazing", (-3.405, 0, 3.43), (0.025, 1.29, 0.99), window_light, 0.008)
 box("Gable upper window divider", (-3.43, 0, 3.43), (0.025, 0.035, 1.02), trim, 0.003)
 box("Entrance frame", (-3.35, -0.5, 1.27), (0.11, 1.2, 2.3), trim)
 box("Closed entrance door", (-3.415, -0.5, 1.27), (0.04, 1.02, 2.12), roof, 0.012)

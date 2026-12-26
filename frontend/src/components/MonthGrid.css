@@ -1,0 +1,66 @@
+.month-grid {
+  padding: clamp(12px, 1.6vw, 24px);
+  border: var(--card-line);
+  border-radius: var(--surface-radius);
+  background: white;
+}
+.month-toolbar, .month-caption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.manager-dashboard .calendar-view .month-toolbar input {
+  width: min(212px, 100%);
+  font-size: 14px;
+}
+.manager-dashboard .calendar-view .month-grid button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: var(--card-line);
+  background: white;
+  color: var(--accent-black);
+  text-shadow: none;
+}
+.manager-dashboard .calendar-view .month-toolbar button:has(svg) { width: 40px; padding: 0; }
+.month-toolbar svg { width: 20px; height: 20px; }
+.month-toolbar button:first-child svg { transform: rotate(180deg); }
+.month-toolbar button:last-child { margin-left: auto; }
+.month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 20px 0;
+}
+.month-days > span { padding-bottom: 6px; font-size: 12px; color: #60695a; text-align: center; }
+.manager-dashboard .calendar-view .month-days button {
+  width: 100%;
+  min-height: 52px;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.month-days button span {
+  min-width: 20px;
+  padding: 3px 4px;
+  border-radius: 20px;
+  font-size: 11px;
+  color: var(--accent-black);
+  background: var(--accent-green);
+}
+.manager-dashboard .month-days button[aria-current="date"] { border-color: #687560; font-weight: 650; }
+.manager-dashboard .calendar-view .month-grid button:hover { border-color: #98a58d; background: #f5f7f2; color: var(--accent-black); }
+.manager-dashboard .calendar-view .month-days button[aria-pressed="true"] { background: var(--accent-black); color: white; }
+.month-caption { justify-content: space-between; font-size: 15px; font-weight: 500; }
+@media (max-width: 620px) {
+  .month-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; }
+  .manager-dashboard .calendar-view .month-toolbar input { width: 100%; padding: 8px 4px; font-size: 12px; }
+  .month-toolbar button:last-child { grid-column: 1 / -1; }
+  .month-days { gap: 3px; }
+  .month-days > span { font-size: 10px; }
+  .manager-dashboard .calendar-view .month-days button { flex-direction: column; padding: 2px; gap: 2px; border-radius: 10px; }
+}

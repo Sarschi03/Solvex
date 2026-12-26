@@ -4,6 +4,8 @@ import { apiBase } from '../lib/api'
 import { useServicePins } from '../hooks/useServicePins'
 import { DashboardHeader } from '../components/DashboardHeader'
 import { DashboardSidebar } from '../components/DashboardSidebar'
+import { DashboardIcon } from '../components/DashboardIcon'
+import { StaffOverview, TechnicianOverview } from '../components/StaffOverview'
 import ProfilePage from './ProfilePage'
 import CalendarPage from './CalendarPage'
 import { ReportStructuredFields } from '../components/ReportStructuredFields'
@@ -453,7 +455,7 @@ function DashboardPage({ employee, account, onAccountChange, onLogout }: Dashboa
   })
 
   return (
-      <main className="dashboard-page">
+      <main className="dashboard-page staff-dashboard">
         <DashboardSidebar dashboardPage={dashboardPage} onNavigate={setDashboardPage} onLogout={onLogout} />
         <DashboardHeader isProfile={dashboardPage === 'profile'} onProfile={() => setDashboardPage('profile')}
           profileImage={account?.profile_image_data}
@@ -466,12 +468,13 @@ function DashboardPage({ employee, account, onAccountChange, onLogout }: Dashboa
               setDashboardPage('services')
             }
           }} />
+        {dashboardPage !== 'services' && <StaffOverview name={employee.first_name} compact />}
         {dashboardPage === 'profile' ? <ProfilePage account={account} onAccountChange={onAccountChange} /> : dashboardPage === 'calendar' ? <CalendarPage /> : (
         <section
           className={`dashboard-content${dashboardPage === 'services' ? ' services-dashboard-content' : ''}`}
         >
           {dashboardPage === 'services' ? (
-            <h1>Živjo, {employee.first_name}!</h1>
+            <TechnicianOverview name={employee.first_name} services={servicesState === 'loaded' ? services : undefined} />
           ) : (
             <div className="reports-page-heading">
               <h1>Servisna poročila</h1>
@@ -491,11 +494,13 @@ function DashboardPage({ employee, account, onAccountChange, onLogout }: Dashboa
           )}
           <div className="dashboard-placeholder">
             {reportSuccess && <p role="status">{reportSuccess}</p>}
-            {dashboardPage==='services'&&<label><input type="checkbox" checked={showCompleted} onChange={event=>setShowCompleted(event.target.checked)} /> Prikaži zaključene / preklicane</label>}
             {dashboardPage === 'services' ? (
               <>
                 <div className="service-toolbar">
-
+                  <label className="service-completed-filter">
+                    <input type="checkbox" checked={showCompleted} onChange={event => setShowCompleted(event.target.checked)} />
+                    Prikaži zaključene / preklicane
+                  </label>
                   <label className="service-sort-field">
                     <span>Razvrsti:</span>
                     <select
@@ -560,15 +565,13 @@ function DashboardPage({ employee, account, onAccountChange, onLogout }: Dashboa
                               <span>Ostali servisi</span>
                             </li>
                           )}
-                        <li className={`service-card${pinnedServiceIds.has(service.id) ? ' pinned' : ''}`}>
-                        <div className="service-card-heading">
-                          <div>
-                            <span className="service-type">
-                              {serviceTypeLabels[service.service_type] ?? service.service_type}
-                            </span>
-                            <h3>{service.solar_plant_name}</h3>
-                          </div>
+                        <li className={`service-card customer-quick-link customer-quick-link-white${pinnedServiceIds.has(service.id) ? ' pinned' : ''}`}>
+                          <span className="customer-quick-watermark" aria-hidden="true"><DashboardIcon name="plants" /></span>
                           <div className="service-card-actions">
+                            <button className="service-card-open" type="button" onClick={() => setSelectedService(service)}>
+                              <span className="customer-quick-icon"><DashboardIcon name="arrow" /></span>
+                              Podrobnosti
+                            </button>
                             <button
                               className={`service-pin-button${pinnedServiceIds.has(service.id) ? ' pinned' : ''}`}
                               type="button"
@@ -577,24 +580,20 @@ function DashboardPage({ employee, account, onAccountChange, onLogout }: Dashboa
                               title={pinnedServiceIds.has(service.id) ? 'Odpni servis' : 'Pripni servis'}
                               onClick={() => toggleServicePin(service.id)}
                             >
-                              <svg
-                                aria-hidden="true"
-                                className="pin-icon"
-                                viewBox="0 0 24 24"
-                              >
-                                <path d="m16 3 5 5-4 1-3 3v4l-2 2-2-2v-4L7 9 3 8l5-5h8Z" />
-                                <path d="M12 18v4" />
+                              <svg aria-hidden="true" className="pin-icon" viewBox="0 0 24 24">
+                                <path d="M8 3h8a1 1 0 0 1 0 2l-1 6 3 3v1H6v-1l3-3-1-6a1 1 0 0 1 0-2Z" />
+                                <path d="M12 15v7" />
                               </svg>
                             </button>
-                            <button
-                              className="service-details-button"
-                              type="button"
-                              onClick={() => setSelectedService(service)}
-                            >
-                              Podrobnosti
-                            </button>
                           </div>
-                        </div>
+                          <div className="service-card-copy">
+                            <span className="service-type">{serviceTypeLabels[service.service_type] ?? service.service_type}</span>
+                            <h3>{service.solar_plant_name}</h3>
+                            <div className="service-card-summary">
+                              <span>{formatDate(service.scheduled_at)}</span>
+                              {service.urgency !== 'nujno' && <span className={`service-urgency urgency-${service.urgency}`}>{serviceUrgencyLabels[service.urgency]}</span>}
+                            </div>
+                          </div>
                         </li>
                       </Fragment>
                     ))}

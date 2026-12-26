@@ -8,7 +8,7 @@ afterEach(cleanup)
 describe('Fotografski mozaik', () => {
   it.each([false, true])('ohrani vseh 16 fotografij pod tremi barvami pri animate=%s', (animate) => {
     render(<LoginMosaic animate={animate} />)
-    const mosaic = screen.getByRole('region', { name: 'Serviserka ob sončnih panelih' })
+    const mosaic = screen.getByRole('region', { name: 'Servisna ekipa ob sončnih panelih' })
     const photos = mosaic.querySelectorAll('.mosaic-photo')
     expect(photos).toHaveLength(16)
     expect(new Set(Array.from(photos, (photo) => photo.getAttribute('style'))).size).toBe(16)

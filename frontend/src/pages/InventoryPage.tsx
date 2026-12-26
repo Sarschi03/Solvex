@@ -1,3 +1,4 @@
+import { DashboardSearch } from '../components/DashboardHeader'
 import { useState } from 'react'
 import { useApiResource } from '../hooks/useApiResource'
 import { formatRequestDate } from '../lib/requestFlow'
@@ -13,7 +14,11 @@ export default function InventoryPage(){
   const parts=(data?.parts??[]).filter(part=>(!onlyLow||part.low_stock)&&`${part.sku} ${part.name} ${part.manufacturer??''}`.toLocaleLowerCase('sl').includes(search.toLocaleLowerCase('sl')))
   const low=(data?.parts??[]).filter(part=>part.active!==false&&part.low_stock)
   return <section className="dashboard-content request-page" aria-label="Zaloga"><h1>Zaloga rezervnih delov</h1>
-    <div className="request-actions"><label>Išči del<input type="search" value={search} onChange={event=>setSearch(event.target.value)} className="request-filter"/></label><label><input type="checkbox" checked={onlyLow} onChange={event=>setOnlyLow(event.target.checked)}/>Samo nizka zaloga</label><button type="button" onClick={reload}>Osveži zalogo</button></div>
+    <div className="inventory-toolbar">
+      <DashboardSearch label="Išči del" placeholder="Išči del" value={search} onChange={setSearch} />
+      <label><input type="checkbox" checked={onlyLow} onChange={event => setOnlyLow(event.target.checked)} />Samo nizka zaloga</label>
+      <button type="button" onClick={reload}>Osveži zalogo</button>
+    </div>
     {loading&&<p role="status">Nalaganje zaloge ...</p>}{error&&<div role="alert">{error}<button type="button" onClick={reload}>Poskusi znova</button></div>}
     {!loading&&!error&&<>
       {low.length>0&&<div role="alert" className="request-confirmation"><h2>Nizka zaloga ({low.length})</h2><p>Priporočamo dopolnitev naslednjih delov:</p><ul>{low.map(part=><li key={part.id}>{part.name} · Na voljo {part.quantity_on_hand}, meja {part.low_stock_threshold}</li>)}</ul></div>}

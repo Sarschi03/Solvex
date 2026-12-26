@@ -73,7 +73,7 @@ export default function SchedulingPage({ requestId }: { requestId?: string } = {
     catch (reason) { setError(requestError(reason)) }
     finally { setCancelling(false) }
   }
-  return <section className="dashboard-content request-page" aria-label="Razporeditev">
+  return <section className="dashboard-content request-page manager-schedule" aria-label="Razporeditev">
     <h2>Razporeditev in ekipe</h2>
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
     {loading && <p role="status">Nalaganje razporeda ...</p>}

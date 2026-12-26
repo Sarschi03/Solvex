@@ -370,7 +370,10 @@ describe('Tri vrste računov in strežniška pooblastila', () => {
     const requests = await accountRequest('/managers/requests', managerCookie);
     assert.equal(requests.status, 200);
     assert.ok(requests.body.requests.some((item: { description: string }) => item.description === 'Napaka za pregled vodje'));
+    assert.equal((await accountRequest('/account/photo', employeeCookie, 'PUT', { image: pixel })).status, 200);
     const employees = await accountRequest('/managers/employees', managerCookie);
+    await accountRequest('/account/photo', employeeCookie, 'PUT', { image: null });
+    assert.equal(employees.body.employees.find((item: { id: string }) => item.id === employeeId).profile_image_data, pixel);
     assert.equal(employees.status, 200);
     assert.ok(employees.body.employees.every((item: object) => !Object.hasOwn(item, 'password_hash')));
     assert.ok(employees.body.employees.find((item: { id: string; active_services: number }) => item.id === employeeId && item.active_services >= 1));
